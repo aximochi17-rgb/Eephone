@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI小手机 ✦ 祺霖国</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.3.4/vue.global.prod.min.js"></script>
+<style>
+:root {
+  --lavender: #c8a4e8;
+  --lavender-deep: #9b6ec8;
+  --lavender-dark: #7b4fb0;
+  --lavender-light: #e8d5f5;
+  --white: #ffffff;
+  --glass: rgba(255,255,255,0.62);
+  --glass-border: rgba(255,255,255,0.85);
+  --shadow: rgba(165,110,220,0.18);
+  --text-primary: #5a3a8a;
+  --text-secondary: #9b7ec8;
+  --text-light: #c5a8e2;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  width:100vw; height:100vh;
+  background:#d8c0f0;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Nunito','PingFang SC','Microsoft YaHei',sans-serif;
+  overflow:hidden;
+}
+
+/* ── PHONE ── */
+#app {
+  width:min(430px,100vw); height:100vh;
+  position:relative; overflow:hidden;
+  background:linear-gradient(160deg,#efe4ff 0%,#e4d2f7 30%,#d8c5f2 65%,#cdb8ea 100%);
+}
+#app::before {
+  content:''; position:absolute; top:-80px; left:-60px;
+  width:260px; height:260px;
+  background:radial-gradient(circle,rgba(220,180,255,0.5),transparent 70%);
+  border-radius:50%; pointer-events:none; z-index:0;
+}
+#app::after {
+  content:''; position:absolute; bottom:60px; right:-70px;
+  width:220px; height:220px;
+  background:radial-gradient(circle,rgba(200,160,240,0.4),transparent 70%);
+  border-radius:50%; pointer-events:none; z-index:0;
+}
+
+/* ── LOADING ── */
+.loading-screen {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:100;
+  background:linear-gradient(160deg,#f0e8ff 0%,#e6d8f8 40%,#dccef5 70%,#d4c2ee 100%);
+  transition:opacity 0.9s cubic-bezier(0.4,0,0.2,1),transform 0.9s cubic-bezier(0.4,0,0.2,1);
+  overflow:hidden;
+}
+.loading-screen.fade-out { opacity:0; transform:scale(1.05); pointer-events:none; }
+
+.loading-deco {
+  position:absolute; pointer-events:none;
+  animation:floatDeco 4s ease-in-out infinite; opacity:0.7;
+}
+.loading-deco.d1{top:7%;left:8%;font-size:30px;animation-delay:0s;}
+.loading-deco.d2{top:10%;right:10%;font-size:24px;animation-delay:0.5s;}
+.loading-deco.d3{top:20%;left:4%;font-size:18px;animation-delay:1s;}
+.loading-deco.d4{top:30%;right:5%;font-size:28px;animation-delay:1.5s;}
+.loading-deco.d5{bottom:28%;left:6%;font-size:26px;animation-delay:0.3s;}
+.loading-deco.d6{bottom:22%;right:8%;font-size:20px;animation-delay:0.8s;}
+.loading-deco.d7{top:55%;left:12%;font-size:16px;animation-delay:1.3s;}
+.loading-deco.d8{bottom:38%;right:12%;font-size:22px;animation-delay:0.6s;}
+@keyframes floatDeco {
+  0%,100%{transform:translateY(0) rotate(-4deg);}
+  50%{transform:translateY(-12px) rotate(4deg);}
+}
+
+.cat-wrap {
+  animation:catFloat 2.4s ease-in-out infinite;
+  filter:drop-shadow(0 12px 28px rgba(155,110,200,0.4));
+  position:relative; z-index:2;
+}
+@keyframes catFloat {
+  0%,100%{transform:translateY(0) rotate(-1deg);}
+  50%{transform:translateY(-14px) rotate(1deg);}
+}
+.cat-img { width:160px; height:160px; object-fit:contain; border-radius:24px; }
+
+.welcome-wrap { position:relative; z-index:2; margin-top:14px; display:inline-block; }
+.welcome-shadow {
+  font-family:'Ma Shan Zheng',cursive; font-size:27px; letter-spacing:4px;
+  -webkit-text-stroke:5px rgba(255,255,255,0.85);
+  color:transparent;
+  position:absolute; top:0; left:0; right:0; text-align:center;
+}
+.welcome-front {
+  font-family:'Ma Shan Zheng',cursive; font-size:27px; letter-spacing:4px;
+  background:linear-gradient(135deg,#a0f0b8 0%,#a0d8ff 35%,#c0a0ff 65%,#a0f0c8 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  position:relative; z-index:1;
+}
+
+.loading-sub { margin-top:8px; font-size:11px; font-weight:700; color:var(--lavender-deep); letter-spacing:2px; z-index:2; opacity:0.75; }
+.progress-track {
+  margin-top:14px; width:190px; height:10px;
+  background:rgba(255,210,230,0.75); border-radius:999px;
+  overflow:visible; position:relative; z-index:2;
+}
+.progress-fill {
+  height:100%; background:white; border-radius:999px; transition:width 0.25s ease; position:relative;
+  box-shadow:0 0 6px rgba(255,255,255,.9),0 0 14px rgba(255,255,255,.7),0 0 28px rgba(255,200,240,.6);
+}
+.progress-fill::after {
+  content:''; position:absolute; right:-4px; top:50%; transform:translateY(-50%);
+  width:18px; height:18px; background:white; border-radius:50%;
+  box-shadow:0 0 8px rgba(255,255,255,1),0 0 20px rgba(255,180,240,.9);
+}
+.progress-pct { margin-top:10px; font-size:12px; color:var(--text-secondary); font-weight:700; z-index:2; }
+
+/* ── PAGES ── */
+.pages-wrapper {
+  position:absolute; inset:0; display:flex;
+  transition:transform 0.42s cubic-bezier(0.4,0,0.2,1);
+}
+.page {
+  min-width:100%; height:100%;
+  padding:16px 14px 14px;
+  display:flex; flex-direction:column; gap:10px;
+  overflow:hidden; flex-shrink:0;
+}
+.page-dots { display:flex; gap:6px; align-items:center; }
+.page-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:rgba(123,79,176,0.25); transition:all 0.3s; cursor:pointer;
+}
+.page-dot.active { background:var(--lavender-deep); width:18px; border-radius:3px; }
+
+/* ── WIDGET ── */
+.widget {
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1.5px solid var(--glass-border); border-radius:22px;
+  box-shadow:0 4px 20px var(--shadow),inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+/* ── STATUS BAR ── */
+.status-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; padding:0 4px; flex-shrink:0; }
+.status-dots { display:flex; gap:5px; align-items:center; }
+.dot { width:6px; height:6px; border-radius:50%; background:rgba(123,79,176,0.4); }
+.dot.active { background:var(--lavender-deep); }
+.status-time-mini { font-size:10px; font-weight:700; color:var(--text-secondary); }
+
+/* ── TIME WIDGET ── */
+.time-widget { padding:14px 18px 12px; flex-shrink:0; }
+.time-date-str { font-size:12px; color:var(--text-secondary); font-weight:700; letter-spacing:.5px; margin-bottom:2px; }
+.time-clock { font-size:56px; font-weight:900; color:var(--text-primary); letter-spacing:3px; line-height:1; font-variant-numeric:tabular-nums; text-shadow:0 2px 12px rgba(123,79,176,.2); }
+.time-colon { animation:blinkColon 1s step-end infinite; }
+@keyframes blinkColon { 0%,100%{opacity:1;} 50%{opacity:.2;} }
+
+/* ── MIDDLE ROW ── */
+.middle-row { display:flex; gap:10px; flex:1; min-height:0; }
+.calendar-widget { flex:1.15; padding:12px 10px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+.cal-bubble {
+  align-self:center; background:rgba(255,255,255,.92); border:1px solid rgba(200,164,232,.4);
+  border-radius:999px; padding:4px 12px; font-size:10px; font-weight:800; color:var(--lavender-deep);
+  white-space:nowrap; box-shadow:0 2px 8px rgba(200,164,232,.2);
+}
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:1px; flex:1; align-content:start; }
+.cal-head { text-align:center; font-size:9px; font-weight:800; color:var(--text-light); padding-bottom:3px; }
+.cal-cell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; position:relative; }
+.cal-num { font-size:9.5px; font-weight:600; color:var(--text-secondary); position:relative; z-index:2; }
+.cal-cell.today .cal-num { color:var(--lavender-dark); font-weight:900; font-size:10px; }
+.cal-star { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:1; }
+.cal-cell.other-month .cal-num { color:#d5c0e8; }
+
+/* ── ICON GROUPS PAGE1 ── */
+.icons-section { width:42%; flex-shrink:0; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+.icon-group {
+  flex:1; display:flex; align-items:center; gap:6px;
+  background:var(--glass); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  border:1.5px solid var(--glass-border); border-radius:20px; padding:10px 8px;
+  box-shadow:0 4px 16px var(--shadow),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.icon-group.bottom { justify-content:flex-end; }
+.app-icon-wrap {
+  width:44px; height:44px; border-radius:14px; overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.95); box-shadow:0 3px 10px rgba(160,100,210,.25);
+  flex-shrink:0; background:white; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:transform 0.2s;
+}
+.app-icon-wrap:hover { transform:scale(1.08); }
+.app-icon-wrap img { width:44px; height:44px; object-fit:cover; border-radius:12px; }
+.icon-default-img { width:44px; height:44px; }
+.bubbles-col { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
+.pill { border-radius:999px; padding:3px 9px; font-size:9px; font-weight:700; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pill.solid { background:rgba(255,255,255,.95); border:1px solid rgba(200,164,232,.35); box-shadow:0 1px 4px rgba(180,130,220,.15); }
+.pill.clear { background:rgba(255,255,255,.25); border:1px solid rgba(255,255,255,.6); }
+
+/* ── BOTTOM ROW ── */
+.bottom-row { display:flex; gap:10px; flex-shrink:0; height:136px; }
+.angel-widget { flex:1.15; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+.angel-inner { display:flex; align-items:center; justify-content:center; position:relative; width:100%; height:100%; }
+.wing-side { position:absolute; display:flex; align-items:center; justify-content:center; top:50%; transform:translateY(-50%); }
+.wing-side.left-wing { left:4px; }
+.wing-side.right-wing { right:4px; }
+.photos-pair { display:flex; align-items:center; gap:2px; z-index:2; position:relative; }
+.photo-slot {
+  width:48px; height:48px; border-radius:13px; overflow:hidden;
+  border:2px solid rgba(255,255,255,.95); box-shadow:0 3px 12px rgba(160,100,210,.3);
+  background:linear-gradient(135deg,#e8d5f5,#f0e8ff);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:transform 0.2s; flex-shrink:0;
+}
+.photo-slot:hover { transform:scale(1.06); }
+.photo-slot img { width:100%; height:100%; object-fit:cover; }
+.photo-slot-placeholder { font-size:22px; opacity:.6; }
+.settings-section { width:42%; flex-shrink:0; display:flex; flex-direction:column; gap:8px; justify-content:center; }
+.settings-btn {
+  display:flex; align-items:center; gap:8px; padding:0 12px; height:58px;
+  border-radius:18px; cursor:pointer; transition:all 0.2s;
+  border:1.5px solid var(--glass-border); background:var(--glass);
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 4px 16px var(--shadow),inset 0 1px 0 rgba(255,255,255,.9);
+  width:100%; font-family:inherit;
+}
+.settings-btn:hover { background:rgba(255,255,255,.82); transform:translateY(-2px); }
+.settings-btn:active { transform:translateY(0); }
+.sb-icon { width:32px; height:32px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.sb-icon.appearance { background:linear-gradient(135deg,#f0d5ff,#e0c0f5); }
+.sb-icon.api { background:linear-gradient(135deg,#ffd6e8,#ffb3d1); }
+.sb-texts { text-align:left; }
+.sb-title { font-size:11px; font-weight:800; color:var(--text-primary); display:block; line-height:1.2; }
+.sb-sub { font-size:9px; font-weight:600; color:var(--text-light); display:block; }
+
+/* ── PAGE 2 APP GRID ── */
+.page2-title { font-size:13px; font-weight:800; color:var(--text-secondary); letter-spacing:.5px; margin-top:2px; }
+.app-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px 10px; padding:10px 6px; flex:1; align-content:start; }
+.app-grid-item { display:flex; flex-direction:column; align-items:center; gap:7px; cursor:pointer; transition:transform 0.18s; }
+.app-grid-item:hover { transform:scale(1.08); }
+.app-grid-item:active { transform:scale(0.96); }
+.app-grid-icon {
+  width:44px; height:44px; border-radius:14px; overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.95); box-shadow:0 3px 12px rgba(160,100,210,.28);
+  background:white; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.app-grid-icon img { width:44px; height:44px; object-fit:cover; border-radius:12px; }
+.app-grid-icon svg { width:44px; height:44px; }
+.app-grid-label { font-size:10px; font-weight:700; color:var(--text-primary); text-align:center; }
+
+/* ── MODALS ── */
+.modal-overlay {
+  position:absolute; inset:0; background:rgba(130,80,180,.25);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  display:flex; align-items:center; justify-content:center;
+  z-index:50; padding:16px; animation:overlayIn .25s ease;
+}
+@keyframes overlayIn { from{opacity:0;} to{opacity:1;} }
+.modal {
+  background:rgba(255,255,255,.97); border-radius:26px; padding:22px 20px;
+  width:100%; max-height:86vh; overflow-y:auto;
+  box-shadow:0 12px 50px rgba(130,80,180,.35),0 0 0 1.5px rgba(220,190,255,.5);
+  animation:modalIn .3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalIn { from{opacity:0;transform:scale(.88) translateY(20px);} to{opacity:1;transform:scale(1) translateY(0);} }
+.modal-header { display:flex; align-items:center; margin-bottom:18px; }
+.modal-title { font-size:16px; font-weight:900; color:var(--text-primary); display:flex; align-items:center; gap:8px; }
+.modal-close {
+  margin-left:auto; background:rgba(200,164,232,.2); border:none;
+  width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:14px;
+  color:var(--lavender-deep); display:flex; align-items:center; justify-content:center; transition:background .2s;
+}
+.modal-close:hover { background:rgba(200,164,232,.4); }
+.modal::-webkit-scrollbar { width:4px; }
+.modal::-webkit-scrollbar-thumb { background:rgba(200,164,232,.4); border-radius:999px; }
+
+/* Forms */
+.form-group { margin-bottom:14px; }
+.form-label { display:block; font-size:11px; font-weight:800; color:var(--text-secondary); margin-bottom:5px; }
+.form-input,.form-select {
+  width:100%; padding:10px 14px; border-radius:13px;
+  border:1.5px solid rgba(200,164,232,.35);
+  background:rgba(240,230,255,.35);
+  font-size:13px; color:var(--text-primary); outline:none;
+  font-family:inherit; font-weight:600; transition:border-color .2s,box-shadow .2s;
+}
+.form-input:focus,.form-select:focus { border-color:var(--lavender); box-shadow:0 0 0 3px rgba(200,164,232,.2); }
+textarea.form-input { resize:vertical; min-height:70px; line-height:1.5; }
+
+/* Temperature slider */
+.temp-section { margin-bottom:14px; }
+.temp-label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.temp-label { font-size:11px; font-weight:800; color:var(--text-secondary); }
+.temp-value {
+  font-size:13px; font-weight:900; color:#d4508a;
+  background:linear-gradient(135deg,#ffe0ee,#ffc8e0);
+  padding:3px 12px; border-radius:999px;
+  border:1px solid rgba(255,150,200,.3);
+}
+.temp-slider {
+  width:100%; height:6px;
+  -webkit-appearance:none; appearance:none;
+  background:linear-gradient(to right,#ffc8e0,#ffb3d1,#ff80b5);
+  border-radius:999px; outline:none; cursor:pointer;
+}
+.temp-slider::-webkit-slider-thumb {
+  -webkit-appearance:none; width:22px; height:22px; border-radius:50%;
+  background:linear-gradient(135deg,#ff9dc8,#ff6aaa);
+  box-shadow:0 2px 8px rgba(255,100,170,.45),0 0 0 3px rgba(255,200,230,.6);
+  cursor:pointer; transition:transform .15s;
+}
+.temp-slider::-webkit-slider-thumb:hover { transform:scale(1.15); }
+.temp-hints { display:flex; justify-content:space-between; margin-top:5px; }
+.temp-hint { font-size:9px; font-weight:700; color:var(--text-light); }
+
+.btn-save {
+  width:100%; padding:13px; border-radius:15px;
+  background:linear-gradient(135deg,#c8a4e8,#9b6ec8);
+  color:white; font-size:14px; font-weight:800; border:none;
+  cursor:pointer; font-family:inherit; transition:all .2s;
+  box-shadow:0 4px 16px rgba(155,110,200,.4),inset 0 1px 0 rgba(255,255,255,.25);
+  margin-top:4px;
+}
+.btn-save:hover { transform:translateY(-2px); box-shadow:0 6px 22px rgba(155,110,200,.5); }
+
+/* Appearance tabs */
+.appear-tabs { display:flex; gap:5px; margin-bottom:16px; flex-wrap:wrap; }
+.appear-tab {
+  flex:1; min-width:0; padding:7px 4px; border-radius:12px;
+  border:1.5px solid rgba(200,164,232,.3);
+  background:rgba(240,230,255,.3);
+  font-size:9.5px; font-weight:800; color:var(--text-secondary);
+  cursor:pointer; font-family:inherit; transition:all .2s; text-align:center; white-space:nowrap;
+}
+.appear-tab.active { background:linear-gradient(135deg,#c8a4e8,#9b6ec8); color:white; border-color:transparent; box-shadow:0 3px 12px rgba(155,110,200,.35); }
+
+.appearance-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.upload-card {
+  border-radius:16px; border:2px dashed rgba(200,164,232,.45);
+  background:rgba(240,230,255,.3); padding:14px 8px; text-align:center; cursor:pointer; transition:all .2s;
+}
+.upload-card:hover { border-color:var(--lavender); background:rgba(240,230,255,.55); }
+.upload-card-label { font-size:9px; font-weight:800; color:var(--text-secondary); display:block; margin-top:6px; }
+.upload-preview-img { width:54px; height:54px; border-radius:12px; object-fit:cover; margin:0 auto; display:block; box-shadow:0 3px 10px rgba(160,100,210,.3); }
+.upload-icon-box { width:54px; height:54px; border-radius:12px; background:rgba(200,164,232,.2); display:flex; align-items:center; justify-content:center; font-size:22px; margin:0 auto; }
+.upload-input { display:none; }
+
+.icon-mgr-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.icon-mgr-card { border-radius:16px; border:1.5px solid rgba(200,164,232,.3); background:rgba(240,230,255,.25); padding:12px 10px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.icon-mgr-preview { width:44px; height:44px; border-radius:13px; overflow:hidden; border:1.5px solid rgba(255,255,255,.9); box-shadow:0 3px 10px rgba(160,100,210,.25); background:white; display:flex; align-items:center; justify-content:center; }
+.icon-mgr-preview img { width:44px; height:44px; object-fit:cover; border-radius:11px; }
+.icon-mgr-preview svg { width:44px; height:44px; }
+.icon-mgr-name { font-size:10px; font-weight:800; color:var(--text-primary); }
+.icon-mgr-inputs { width:100%; display:flex; flex-direction:column; gap:5px; }
+.icon-mgr-url { width:100%; padding:6px 9px; border-radius:10px; border:1.5px solid rgba(200,164,232,.35); background:rgba(255,255,255,.7); font-size:10px; color:var(--text-primary); outline:none; font-family:inherit; font-weight:600; }
+.icon-mgr-url::placeholder { color:var(--text-light); font-size:9px; }
+.icon-mgr-btns { display:flex; gap:5px; }
+.icon-mgr-btn { flex:1; padding:5px 4px; border-radius:8px; border:1px solid rgba(200,164,232,.4); background:rgba(255,255,255,.8); font-size:9px; font-weight:700; color:var(--lavender-deep); cursor:pointer; font-family:inherit; transition:all .18s; text-align:center; }
+.icon-mgr-btn.apply { background:linear-gradient(135deg,#c8a4e8,#9b6ec8); color:white; border-color:transparent; }
+
+/* CSS editor */
+.css-textarea { width:100%; min-height:110px; padding:10px 12px; border-radius:13px; border:1.5px solid rgba(200,164,232,.35); background:#1e1a2e; color:#a0f0a0; font-family:'Courier New',monospace; font-size:11px; line-height:1.6; outline:none; resize:vertical; }
+.css-textarea::placeholder { color:#6a5a8a; }
+.css-btns { display:flex; gap:8px; margin-top:8px; }
+.css-btn { flex:1; padding:9px; border-radius:12px; font-size:11px; font-weight:800; border:none; cursor:pointer; font-family:inherit; transition:all .2s; }
+.css-btn.apply-css { background:linear-gradient(135deg,#a0d8a0,#6ec89b); color:white; }
+.css-btn.clear-css { background:rgba(200,164,232,.2); color:var(--text-secondary); border:1px solid rgba(200,164,232,.3); }
+.css-hint { font-size:9px; color:var(--text-light); margin-top:6px; line-height:1.5; }
+
+.modal-divider { height:1px; background:rgba(200,164,232,.25); margin:14px 0; }
+.section-label { font-size:10px; font-weight:800; color:var(--text-light); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; }
+
+/* Toast */
+.toast {
+  position:absolute; bottom:30px; left:50%; transform:translateX(-50%);
+  background:rgba(123,79,176,.9); color:white; border-radius:999px;
+  padding:8px 20px; font-size:12px; font-weight:700; z-index:200;
+  animation:toastIn .3s ease,toastOut .3s ease 1.5s forwards;
+  backdrop-filter:blur(10px); box-shadow:0 4px 20px rgba(123,79,176,.4); white-space:nowrap;
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(10px);} to{opacity:1;transform:translateX(-50%) translateY(0);} }
+@keyframes toastOut { to{opacity:0;transform:translateX(-50%) translateY(8px);} }
+
+/* ── QQ CHAT SCREEN ── */
+.chat-screen {
+  position:absolute; inset:0; z-index:60;
+  display:flex; flex-direction:column;
+  background:linear-gradient(160deg,#efe4ff,#e4d2f7,#d8c5f2);
+  animation:slideInRight .35s cubic-bezier(0.4,0,0.2,1);
+}
+@keyframes slideInRight { from{transform:translateX(100%);opacity:.5;} to{transform:translateX(0);opacity:1;} }
+.chat-header {
+  display:flex; align-items:center; gap:10px;
+  padding:16px 16px 12px;
+  background:var(--glass); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(255,255,255,.6); flex-shrink:0;
+}
+.chat-back-btn {
+  width:34px; height:34px; border-radius:50%;
+  background:rgba(255,255,255,.7); border:1px solid rgba(200,164,232,.4);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:18px; color:var(--lavender-deep); transition:all .2s; flex-shrink:0;
+}
+.chat-back-btn:hover { background:rgba(255,255,255,.9); transform:scale(1.05); }
+.chat-header-title { flex:1; font-size:15px; font-weight:900; color:var(--text-primary); }
+.chat-add-btn {
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg,#c8a4e8,#9b6ec8); border:none;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:22px; color:white; font-weight:300; line-height:1;
+  box-shadow:0 3px 10px rgba(155,110,200,.4); transition:all .2s; flex-shrink:0;
+}
+.chat-add-btn:hover { transform:scale(1.08) rotate(90deg); }
+.contact-list { flex:1; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+.contact-list::-webkit-scrollbar { width:3px; }
+.contact-list::-webkit-scrollbar-thumb { background:rgba(200,164,232,.4); border-radius:999px; }
+.contact-item {
+  display:flex; align-items:center; gap:12px;
+  background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border:1.5px solid var(--glass-border); border-radius:18px;
+  padding:12px 14px; cursor:pointer; transition:all .2s;
+}
+.contact-item:hover { background:rgba(255,255,255,.85); transform:translateX(4px); }
+.contact-avatar {
+  width:44px; height:44px; border-radius:14px;
+  background:linear-gradient(135deg,#e8d5f5,#d5c0f0);
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; flex-shrink:0;
+  border:1.5px solid rgba(255,255,255,.9); box-shadow:0 2px 8px rgba(160,100,210,.2); overflow:hidden;
+}
+.contact-info { flex:1; min-width:0; }
+.contact-name { font-size:13px; font-weight:800; color:var(--text-primary); }
+.contact-desc { font-size:10px; font-weight:600; color:var(--text-light); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.contact-book-badge { font-size:9px; font-weight:700; color:var(--lavender-deep); background:rgba(200,164,232,.2); border:1px solid rgba(200,164,232,.3); border-radius:999px; padding:2px 8px; flex-shrink:0; }
+.empty-contacts { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:var(--text-light); }
+.empty-contacts-emoji { font-size:50px; opacity:.5; }
+.empty-contacts-text { font-size:13px; font-weight:700; }
+.empty-contacts-hint { font-size:11px; font-weight:600; opacity:.7; }
+
+/* ── ADD CONTACT SHEET ── */
+.add-contact-modal {
+  position:absolute; inset:0; z-index:70;
+  background:rgba(130,80,180,.3);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  display:flex; align-items:flex-end; justify-content:center;
+  animation:overlayIn .2s ease;
+}
+.add-contact-sheet {
+  background:white; border-radius:28px 28px 0 0;
+  width:100%; max-height:88vh; overflow-y:auto;
+  padding:24px 20px 34px;
+  animation:sheetUp .35s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 -8px 40px rgba(130,80,180,.25);
+}
+@keyframes sheetUp { from{transform:translateY(100%);} to{transform:translateY(0);} }
+.add-contact-sheet::-webkit-scrollbar { width:3px; }
+.add-contact-sheet::-webkit-scrollbar-thumb { background:rgba(200,164,232,.4); border-radius:999px; }
+.sheet-handle { width:40px; height:4px; background:rgba(200,164,232,.4); border-radius:999px; margin:0 auto 18px; }
+
+.worldbook-selector { display:flex; flex-direction:column; gap:6px; max-height:120px; overflow-y:auto; }
+.worldbook-selector::-webkit-scrollbar { width:3px; }
+.worldbook-selector::-webkit-scrollbar-thumb { background:rgba(200,164,232,.3); border-radius:999px; }
+.wb-option { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:12px; cursor:pointer; border:1.5px solid transparent; transition:all .18s; background:rgba(240,230,255,.3); }
+.wb-option:hover { background:rgba(200,164,232,.2); }
+.wb-option.selected { border-color:var(--lavender); background:rgba(200,164,232,.2); }
+.wb-option-icon { font-size:18px; }
+.wb-option-name { font-size:12px; font-weight:700; color:var(--text-primary); flex:1; }
+.wb-empty { font-size:11px; color:var(--text-light); font-weight:600; padding:8px 0; }
+.wb-add-row { display:flex; gap:8px; margin-top:8px; }
+.wb-add-input { flex:1; padding:8px 12px; border-radius:10px; border:1.5px solid rgba(200,164,232,.35); background:rgba(240,230,255,.35); font-size:12px; color:var(--text-primary); outline:none; font-family:inherit; font-weight:600; }
+.wb-add-btn { padding:8px 14px; border-radius:10px; background:linear-gradient(135deg,#c8a4e8,#9b6ec8); color:white; font-size:11px; font-weight:800; border:none; cursor:pointer; font-family:inherit; white-space:nowrap; }
+
+.avatar-grid { display:flex; gap:8px; flex-wrap:wrap; }
+.avatar-opt {
+  width:36px; height:36px; border-radius:10px;
+  background:rgba(240,230,255,.4); border:1.5px solid rgba(200,164,232,.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; cursor:pointer; transition:all .15s;
+}
+.avatar-opt.selected { background:rgba(200,164,232,.4); border-color:#9b6ec8; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══ LOADING ══ -->
+  <div v-if="loading" class="loading-screen" :class="{'fade-out':fadingOut}">
+    <div class="loading-deco d1">🍇</div>
+    <div class="loading-deco d2">💜</div>
+    <div class="loading-deco d3">🫐</div>
+    <div class="loading-deco d4">✨</div>
+    <div class="loading-deco d5">🍇</div>
+    <div class="loading-deco d6">🌸</div>
+    <div class="loading-deco d7">⭐</div>
+    <div class="loading-deco d8">💜</div>
+
+    <div class="cat-wrap">
+      <img class="cat-img"
+        src="https://file.icve.com.cn/file_doc/qdqqd/8071771769439743.png"
+        alt="猫猫"
+        onerror="this.style.fontSize='80px';this.style.display='flex';this.textContent='🐱'"/>
+    </div>
+
+    <div class="welcome-wrap">
+      <div class="welcome-shadow">欢迎来到祺霖国</div>
+      <div class="welcome-front">欢迎来到祺霖国</div>
+    </div>
+
+    <p class="loading-sub">✦ · ✦ · ✦</p>
+    <div class="progress-track">
+      <div class="progress-fill" :style="{width:loadingProgress+'%'}"></div>
+    </div>
+    <p class="progress-pct">{{ loadingProgress }}%</p>
+  </div>
+
+  <!-- ══ MAIN SCREEN ══ -->
+  <div v-if="!loading" style="position:absolute;inset:0;display:flex;flex-direction:column;">
+    <div class="pages-wrapper" :style="{transform:`translateX(-${currentPage*100}%)`}"
+      @touchstart="onTouchStart" @touchmove.prevent="onTouchMove" @touchend="onTouchEnd">
+
+      <!-- PAGE 1 -->
+      <div class="page">
+        <div class="status-bar">
+          <div class="status-dots"><div class="dot active"></div><div class="dot active"></div><div class="dot"></div></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="page-dots">
+              <div class="page-dot" :class="{active:currentPage===0}" @click="currentPage=0"></div>
+              <div class="page-dot" :class="{active:currentPage===1}" @click="currentPage=1"></div>
+            </div>
+            <span class="status-time-mini">{{ timeString }}</span>
+          </div>
+        </div>
+
+        <div class="widget time-widget">
+          <div class="time-date-str">{{ dateString }}</div>
+          <div class="time-clock">{{ timeH }}<span class="time-colon">:</span>{{ timeM }}</div>
+        </div>
+
+        <div class="middle-row">
+          <div class="widget calendar-widget">
+            <div class="cal-bubble">{{ calYear }}年{{ calMonth }}月{{ calDay }}日</div>
+            <div class="cal-grid">
+              <div class="cal-head" v-for="h in weekHeaders" :key="h">{{ h }}</div>
+              <div class="cal-cell" v-for="(cell,i) in calendarCells" :key="i"
+                :class="{today:cell.isToday,empty:cell.isEmpty,'other-month':cell.otherMonth}">
+                <template v-if="!cell.isEmpty">
+                  <div class="cal-num">{{ cell.day }}</div>
+                  <div v-if="cell.isToday" class="cal-star">
+                    <svg width="20" height="20" viewBox="0 0 20 20">
+                      <polygon points="10,1 12.2,7.2 18.8,7.2 13.6,11.2 15.8,17.4 10,13.4 4.2,17.4 6.4,11.2 1.2,7.2 7.8,7.2"
+                        fill="none" stroke="#9b6ec8" stroke-width="1.4" stroke-linejoin="round" opacity="0.85"/>
+                    </svg>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <div class="icons-section">
+            <div class="icon-group">
+              <div class="app-icon-wrap" @click="openQQ">
+                <img v-if="qqIconSrc" :src="qqIconSrc" alt="QQ"/>
+                <svg v-else class="icon-default-img" viewBox="0 0 44 44" fill="none">
+                  <rect width="44" height="44" rx="12" fill="#12B7F5"/>
+                  <ellipse cx="22" cy="23" rx="10" ry="12" fill="white"/>
+                  <ellipse cx="22" cy="22" rx="7.5" ry="9" fill="#12B7F5"/>
+                  <ellipse cx="19" cy="20" rx="2" ry="2.5" fill="white"/><ellipse cx="25" cy="20" rx="2" ry="2.5" fill="white"/>
+                  <ellipse cx="19.5" cy="20.5" rx="1.2" ry="1.5" fill="#1a1a2e"/><ellipse cx="25.5" cy="20.5" rx="1.2" ry="1.5" fill="#1a1a2e"/>
+                  <path d="M20 24 Q22 26 24 24" fill="#F5A623"/>
+                  <ellipse cx="22" cy="29" rx="5" ry="4" fill="#F5DCA8"/>
+                  <ellipse cx="17" cy="34" rx="3" ry="1.5" fill="#F5A623"/><ellipse cx="27" cy="34" rx="3" ry="1.5" fill="#F5A623"/>
+                </svg>
+              </div>
+              <div class="bubbles-col">
+                <div class="pill solid">{{ bubble_qq_1 }}</div>
+                <div class="pill clear">{{ bubble_qq_2 }}</div>
+              </div>
+            </div>
+            <div class="icon-group bottom">
+              <div class="bubbles-col" style="align-items:flex-end">
+                <div class="pill solid">{{ bubble_wb_1 }}</div>
+                <div class="pill clear">{{ bubble_wb_2 }}</div>
+              </div>
+              <div class="app-icon-wrap">
+                <img v-if="worldBookIconSrc" :src="worldBookIconSrc" alt="世界书"/>
+                <svg v-else class="icon-default-img" viewBox="0 0 44 44" fill="none">
+                  <rect width="44" height="44" rx="12" fill="#7B5EA7"/>
+                  <rect x="10" y="11" width="12" height="22" rx="2" fill="white" opacity="0.9"/>
+                  <rect x="22" y="11" width="12" height="22" rx="2" fill="white" opacity="0.75"/>
+                  <rect x="21" y="10" width="2" height="24" rx="1" fill="#c8a4e8"/>
+                  <rect x="12" y="16" width="7" height="1.5" rx="0.75" fill="#c8a4e8" opacity="0.7"/>
+                  <rect x="12" y="20" width="6" height="1.5" rx="0.75" fill="#c8a4e8" opacity="0.7"/>
+                  <rect x="12" y="24" width="7" height="1.5" rx="0.75" fill="#c8a4e8" opacity="0.7"/>
+                  <circle cx="33" cy="14" r="6" fill="#4FC3F7"/>
+                  <ellipse cx="33" cy="14" rx="3" ry="6" fill="none" stroke="white" stroke-width="0.8"/>
+                  <line x1="27" y1="14" x2="39" y2="14" stroke="white" stroke-width="0.8"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-row">
+          <div class="widget angel-widget">
+            <div class="angel-inner">
+              <div class="wing-side left-wing">
+                <svg width="54" height="80" viewBox="0 0 54 80" fill="none">
+                  <ellipse cx="38" cy="10" rx="14" ry="5" fill="none" stroke="#c8a4e8" stroke-width="2.5" opacity="0.9"/>
+                  <ellipse cx="38" cy="10" rx="14" ry="5" fill="none" stroke="white" stroke-width="1" opacity="0.6"/>
+                  <path d="M46 22 C36 18,18 24,8 38 C4 44,2 52,6 58 C10 64,22 60,34 50 C42 42,48 32,46 22Z" fill="rgba(220,190,255,0.7)" stroke="rgba(180,140,230,0.5)" stroke-width="1"/>
+                  <path d="M46 22 C40 20,26 28,18 40" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                  <path d="M44 28 C38 26,24 34,16 46" stroke="rgba(255,255,255,0.6)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="photos-pair">
+                <div class="photo-slot" @click="triggerUpload('photo1')">
+                  <img v-if="photo1Src" :src="photo1Src"/><div v-else class="photo-slot-placeholder">🌸</div>
+                </div>
+                <div class="photo-slot" @click="triggerUpload('photo2')">
+                  <img v-if="photo2Src" :src="photo2Src"/><div v-else class="photo-slot-placeholder">🌙</div>
+                </div>
+              </div>
+              <div class="wing-side right-wing">
+                <svg width="54" height="80" viewBox="0 0 54 80" fill="none">
+                  <ellipse cx="16" cy="10" rx="14" ry="5" fill="none" stroke="#c8a4e8" stroke-width="2.5" opacity="0.9"/>
+                  <ellipse cx="16" cy="10" rx="14" ry="5" fill="none" stroke="white" stroke-width="1" opacity="0.6"/>
+                  <path d="M8 22 C18 18,36 24,46 38 C50 44,52 52,48 58 C44 64,32 60,20 50 C12 42,6 32,8 22Z" fill="rgba(220,190,255,0.7)" stroke="rgba(180,140,230,0.5)" stroke-width="1"/>
+                  <path d="M8 22 C14 20,28 28,36 40" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                  <path d="M10 28 C16 26,30 34,38 46" stroke="rgba(255,255,255,0.6)" stroke-width="1" fill="none" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <button class="settings-btn" @click="showAppearanceModal=true">
+              <div class="sb-icon appearance">🎨</div>
+              <div class="sb-texts"><span class="sb-title">外观设置</span><span class="sb-sub">自定义图片 ✦</span></div>
+            </button>
+            <button class="settings-btn" @click="showApiModal=true">
+              <div class="sb-icon api">🔑</div>
+              <div class="sb-texts"><span class="sb-title">API 设置</span><span class="sb-sub">模型 · 密钥 ~</span></div>
+            </button>
+          </div>
+        </div>
+      </div><!-- /page1 -->
+
+      <!-- PAGE 2 -->
+      <div class="page">
+        <div class="status-bar">
+          <div class="status-dots"><div class="dot active"></div><div class="dot active"></div><div class="dot"></div></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="page-dots">
+              <div class="page-dot" :class="{active:currentPage===0}" @click="currentPage=0"></div>
+              <div class="page-dot" :class="{active:currentPage===1}" @click="currentPage=1"></div>
+            </div>
+            <span class="status-time-mini">{{ timeString }}</span>
+          </div>
+        </div>
+
+        <div class="widget time-widget" style="padding:10px 18px;">
+          <div class="time-date-str" style="font-size:11px;">第二页</div>
+          <div class="page2-title">我的应用 ✦</div>
+        </div>
+
+        <div class="widget" style="flex:1;overflow:hidden;padding:14px 12px;">
+          <div class="app-grid">
+
+            <!-- 论坛 -->
+            <div class="app-grid-item">
+              <div class="app-grid-icon">
+                <img v-if="forumIconSrc" :src="forumIconSrc" alt="论坛"/>
+                <svg v-else viewBox="0 0 44 44" fill="none">
+                  <rect width="44" height="44" rx="12" fill="#e8a0d0"/>
+                  <rect x="8" y="10" width="22" height="14" rx="4" fill="white" opacity="0.95"/>
+                  <polygon points="12,24 8,30 18,24" fill="white" opacity="0.95"/>
+                  <rect x="14" y="22" width="22" height="12" rx="4" fill="white" opacity="0.75"/>
+                  <polygon points="32,34 36,38 26,34" fill="white" opacity="0.75"/>
+                  <rect x="12" y="15" width="10" height="1.5" rx="0.75" fill="#e8a0d0" opacity="0.8"/>
+                  <rect x="12" y="19" width="14" height="1.5" rx="0.75" fill="#e8a0d0" opacity="0.6"/>
+                </svg>
+              </div>
+              <span class="app-grid-label">论坛</span>
+            </div>
+
+            <!-- 纪念日 -->
+            <div class="app-grid-item">
+              <div class="app-grid-icon">
+                <img v-if="anniversaryIconSrc" :src="anniversaryIconSrc"/>
+                <svg v-else viewBox="0 0 44 44" fill="none">
+                  <rect width="44" height="44" rx="12" fill="#f08080"/>
+                  <path d="M22 34 C22 34 8 26 8 17 C8 12 12 9 16 9 C18.5 9 20.5 10.5 22 12.5 C23.5 10.5 25.5 9 28 9 C32 9 36 12 36 17 C36 26 22 34 22 34Z" fill="white" opacity="0.95"/>
+                  <rect x="14" y="18" width="16" height="10" rx="3" fill="#f08080"/>
+                  <rect x="16" y="20" width="5" height="1.5" rx="0.75" fill="white" opacity="0.9"/>
+                  <rect x="16" y="23" width="8" height="1.5" rx="0.75" fill="white" opacity="0.7"/>
+                </svg>
+              </div>
+              <span class="app-grid-label">纪念日</span>
+            </div>
+
+            <!-- 查手机 -->
+            <div class="app-grid-item">
+              <div class="app-grid-icon">
+                <img v-if="phoneFinderIconSrc" :src="phoneFinderIconSrc"/>
+                <svg v-else viewBox="0 0 44 44" fill="none">
+                  <rect width="44" height="44" rx="12" fill="#7bb8f0"/>
+                  <rect x="13" y="8" width="18" height="28" rx="4" fill="white" opacity="0.95"/>
+                  <rect x="16" y="12" width="12" height="18" rx="2" fill="#7bb8f0" opacity="0.4"/>
+                  <circle cx="22" cy="33" r="1.5" fill="#7bb8f0" opacity="0.6"/>
+                  <circle cx="30" cy="16" r="6" fill="white" opacity="0.9" stroke="#7bb8f0" stroke-width="1.5"/>
+                  <circle cx="30" cy="16" r="3.5" fill="none" stroke="#7bb8f0" stroke-width="1.5"/>
+                  <line x1="33" y1="19" x2="36" y2="22" stroke="#7bb8f0" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="app-grid-label">查手机</span>
+            </div>
+
+            <!-- 日记 -->
+            <div class="app-grid-item">
+              <div class="app-grid-icon">
+                <img v-if="diaryIconSrc" :src="diaryIconSrc"/>
+                <svg v-else viewBox="0 0 44 44" fill="none">
+                  <rect width="44" height="44" rx="12" fill="#b8a0e8"/>
+                  <rect x="10" y="8" width="24" height="30" rx="4" fill="white" opacity="0.95"/>
+                  <rect x="8" y="9" width="5" height="28" rx="2" fill="#9b80d4"/>
+                  <circle cx="10.5" cy="14" r="1.5" fill="white" opacity="0.8"/>
+                  <circle cx="10.5" cy="22" r="1.5" fill="white" opacity="0.8"/>
+                  <circle cx="10.5" cy="30" r="1.5" fill="white" opacity="0.8"/>
+                  <rect x="15" y="14" width="14" height="1.5" rx="0.75" fill="#b8a0e8" opacity="0.7"/>
+                  <rect x="15" y="18" width="12" height="1.5" rx="0.75" fill="#b8a0e8" opacity="0.6"/>
+                  <rect x="15" y="22" width="14" height="1.5" rx="0.75" fill="#b8a0e8" opacity="0.7"/>
+                  <rect x="15" y="26" width="10" height="1.5" rx="0.75" fill="#b8a0e8" opacity="0.5"/>
+                  <rect x="26" y="28" width="3" height="10" rx="1.5" fill="#f5a0c0" transform="rotate(-35,27.5,33)"/>
+                </svg>
+              </div>
+              <span class="app-grid-label">日记</span>
+            </div>
+
+            <!-- 情侣空间 -->
+            <div class="app-grid-item">
+              <div class="app-grid-icon">
+                <img v-if="coupleIconSrc" :src="coupleIconSrc"/>
+                <svg v-else viewBox="0 0 44 44" fill="none">
+                  <rect width="44" height="44" rx="12" fill="#ff9fc4"/>
+                  <circle cx="15" cy="14" r="6" fill="white" opacity="0.9"/>
+                  <ellipse cx="15" cy="26" rx="7" ry="6" fill="white" opacity="0.9"/>
+                  <circle cx="29" cy="14" r="6" fill="white" opacity="0.75"/>
+                  <ellipse cx="29" cy="26" rx="7" ry="6" fill="white" opacity="0.75"/>
+                  <path d="M22 36 C22 36 17 32 17 29 C17 27 18.5 26 20 26 C20.8 26 21.5 26.5 22 27.2 C22.5 26.5 23.2 26 24 26 C25.5 26 27 27 27 29 C27 32 22 36 22 36Z" fill="#ff6090"/>
+                </svg>
+              </div>
+              <span class="app-grid-label">情侣空间</span>
+            </div>
+
+            <!-- 小剧场 -->
+            <div class="app-grid-item">
+              <div class="app-grid-icon">
+                <img v-if="theaterIconSrc" :src="theaterIconSrc"/>
+                <svg v-else viewBox="0 0 44 44" fill="none">
+                  <rect width="44" height="44" rx="12" fill="#8080d4"/>
+                  <path d="M6 8 Q10 20 8 34 L6 36 L6 8Z" fill="#c8a0f8" opacity="0.9"/>
+                  <path d="M38 8 Q34 20 36 34 L38 36 L38 8Z" fill="#c8a0f8" opacity="0.9"/>
+                  <rect x="8" y="30" width="28" height="6" rx="2" fill="white" opacity="0.4"/>
+                  <path d="M16 8 L12 28 L32 28 L28 8Z" fill="white" opacity="0.12"/>
+                  <path d="M22 17 L23 20 L26 20 L23.5 22 L24.5 25 L22 23 L19.5 25 L20.5 22 L18 20 L21 20Z" fill="#ffe080" opacity="0.95"/>
+                </svg>
+              </div>
+              <span class="app-grid-label">小剧场</span>
+            </div>
+
+          </div>
+        </div>
+      </div><!-- /page2 -->
+
+    </div><!-- /pages-wrapper -->
+  </div>
+
+  <!-- ══ QQ CHAT SCREEN ══ -->
+  <div v-if="showQQ" class="chat-screen">
+    <div class="chat-header">
+      <button class="chat-back-btn" @click="showQQ=false">←</button>
+      <span class="chat-header-title">💬 联系人</span>
+      <button class="chat-add-btn" @click="showAddContact=true" title="添加联系人">+</button>
+    </div>
+    <div class="contact-list">
+      <div v-if="contacts.length===0" class="empty-contacts">
+        <div class="empty-contacts-emoji">🐧</div>
+        <div class="empty-contacts-text">还没有联系人哦～</div>
+        <div class="empty-contacts-hint">点右上角 + 添加第一个联系人 ✦</div>
+      </div>
+      <div class="contact-item" v-for="(c,i) in contacts" :key="i">
+        <div class="contact-avatar">{{ c.avatar || '🌸' }}</div>
+        <div class="contact-info">
+          <div class="contact-name">{{ c.name }}</div>
+          <div class="contact-desc">{{ c.persona || '暂无人设' }}</div>
+        </div>
+        <div v-if="c.worldBook" class="contact-book-badge">📖 {{ c.worldBook }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ADD CONTACT SHEET ══ -->
+  <div v-if="showAddContact" class="add-contact-modal" @click.self="showAddContact=false">
+    <div class="add-contact-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header" style="margin-bottom:16px;">
+        <div class="modal-title">🌸 添加联系人</div>
+        <button class="modal-close" @click="showAddContact=false">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">✦ 联系人姓名</label>
+        <input class="form-input" type="text" v-model="newContact.name" placeholder="输入名字..."/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">✦ 人设 / 角色设定</label>
+        <textarea class="form-input" v-model="newContact.persona" rows="3" placeholder="描述这个角色的性格、背景故事..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">✦ 关联世界书</label>
+        <div class="worldbook-selector">
+          <div class="wb-empty" v-if="worldBooks.length===0">还没有世界书，在下方新建一个吧 📖</div>
+          <div class="wb-option" v-for="(wb,i) in worldBooks" :key="i"
+            :class="{selected:newContact.worldBook===wb}"
+            @click="newContact.worldBook=(newContact.worldBook===wb?'':wb)">
+            <span class="wb-option-icon">📖</span>
+            <span class="wb-option-name">{{ wb }}</span>
+            <span v-if="newContact.worldBook===wb" style="font-size:14px;color:#9b6ec8;">✓</span>
+          </div>
+        </div>
+        <div class="wb-add-row">
+          <input class="wb-add-input" type="text" v-model="newWorldBookName" placeholder="新建世界书名称..."/>
+          <button class="wb-add-btn" @click="addWorldBook">+ 创建</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">✦ 选择头像</label>
+        <div class="avatar-grid">
+          <div class="avatar-opt" v-for="e in avatarEmojis" :key="e"
+            :class="{selected:newContact.avatar===e}"
+            @click="newContact.avatar=e">{{ e }}</div>
+        </div>
+      </div>
+
+      <button class="btn-save" @click="saveContact">🌸 添加联系人</button>
+    </div>
+  </div>
+
+  <!-- ══ API MODAL ══ -->
+  <div v-if="showApiModal" class="modal-overlay" @click.self="showApiModal=false">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">🔑 API 设置</div>
+        <button class="modal-close" @click="showApiModal=false">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">API KEY</label>
+        <input class="form-input" type="password" v-model="apiKey" placeholder="sk-ant-..." autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">模型选择</label>
+        <select class="form-select" v-model="apiModel">
+          <option value="claude-opus-4-6">Claude Opus 4.6 ✦ 最强大</option>
+          <option value="claude-sonnet-4-6">Claude Sonnet 4.6 ✦ 均衡</option>
+          <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 ✦ 轻量</option>
+          <option value="gpt-4o">GPT-4o</option>
+          <option value="gpt-4o-mini">GPT-4o-mini</option>
+          <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+          <option value="custom">自定义 ~</option>
+        </select>
+      </div>
+      <div class="form-group" v-if="apiModel==='custom'">
+        <label class="form-label">自定义模型名称</label>
+        <input class="form-input" type="text" v-model="customModel" placeholder="输入模型名称..."/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">API Base URL</label>
+        <input class="form-input" type="text" v-model="apiBaseUrl" placeholder="https://api.anthropic.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">最大 Token 数</label>
+        <input class="form-input" type="number" v-model="maxTokens" placeholder="2048" min="256" max="8192"/>
+      </div>
+
+      <!-- 🌸 Temperature -->
+      <div class="temp-section">
+        <div class="temp-label-row">
+          <span class="temp-label">🌸 Temperature（温度）</span>
+          <span class="temp-value">{{ Number(temperature).toFixed(1) }}</span>
+        </div>
+        <input type="range" class="temp-slider" min="0" max="2" step="0.1" v-model="temperature"/>
+        <div class="temp-hints">
+          <span class="temp-hint">🧊 精确 0</span>
+          <span class="temp-hint">⚖️ 均衡 1</span>
+          <span class="temp-hint">🔥 创意 2</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">系统提示词 (System Prompt)</label>
+        <textarea class="form-input" v-model="systemPrompt" rows="3" placeholder="你是一个可爱的AI助手..."></textarea>
+      </div>
+      <button class="btn-save" @click="saveApiSettings">✦ 保存设置</button>
+    </div>
+  </div>
+
+  <!-- ══ APPEARANCE MODAL ══ -->
+  <div v-if="showAppearanceModal" class="modal-overlay" @click.self="showAppearanceModal=false">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">🎨 外观设置</div>
+        <button class="modal-close" @click="showAppearanceModal=false">✕</button>
+      </div>
+
+      <div class="appear-tabs">
+        <button class="appear-tab" :class="{active:appearTab==='images'}" @click="appearTab='images'">🖼 图片</button>
+        <button class="appear-tab" :class="{active:appearTab==='icons'}" @click="appearTab='icons'">🧩 图标</button>
+        <button class="appear-tab" :class="{active:appearTab==='bubbles'}" @click="appearTab='bubbles'">💬 气泡</button>
+        <button class="appear-tab" :class="{active:appearTab==='css'}" @click="appearTab='css'">✨ CSS</button>
+      </div>
+
+      <!-- 天使图片 -->
+      <div v-if="appearTab==='images'">
+        <div class="section-label">✦ 天使组件图片</div>
+        <div class="appearance-grid">
+          <div class="upload-card" @click="triggerUpload('photo1')">
+            <img v-if="photo1Src" :src="photo1Src" class="upload-preview-img"/>
+            <div v-else class="upload-icon-box">🌸</div>
+            <span class="upload-card-label">左侧图片</span>
+          </div>
+          <div class="upload-card" @click="triggerUpload('photo2')">
+            <img v-if="photo2Src" :src="photo2Src" class="upload-preview-img"/>
+            <div v-else class="upload-icon-box">🌙</div>
+            <span class="upload-card-label">右侧图片</span>
+          </div>
+        </div>
+        <p style="font-size:10px;color:var(--text-light);text-align:center;">点击从本地上传 ✦</p>
+      </div>
+
+      <!-- 图标管理 -->
+      <div v-if="appearTab==='icons'">
+        <div class="section-label">✦ 第一页图标</div>
+        <div class="icon-mgr-grid">
+          <div class="icon-mgr-card" v-for="ic in page1Icons" :key="ic.key">
+            <div class="icon-mgr-preview">
+              <img v-if="iconData[ic.key]" :src="iconData[ic.key]"/>
+              <span v-else style="font-size:24px;">{{ ic.emoji }}</span>
+            </div>
+            <span class="icon-mgr-name">{{ ic.label }}</span>
+            <div class="icon-mgr-inputs">
+              <input class="icon-mgr-url" type="text" v-model="iconUrls[ic.key]" placeholder="图片URL..."/>
+              <div class="icon-mgr-btns">
+                <button class="icon-mgr-btn apply" @click="applyIconUrl(ic.key)">✓ 应用</button>
+                <button class="icon-mgr-btn" @click="triggerUpload(ic.key)">↑ 上传</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="section-label">✦ 第二页图标</div>
+        <div class="icon-mgr-grid">
+          <div class="icon-mgr-card" v-for="ic in page2Icons" :key="ic.key">
+            <div class="icon-mgr-preview">
+              <img v-if="iconData[ic.key]" :src="iconData[ic.key]"/>
+              <span v-else style="font-size:24px;">{{ ic.emoji }}</span>
+            </div>
+            <span class="icon-mgr-name">{{ ic.label }}</span>
+            <div class="icon-mgr-inputs">
+              <input class="icon-mgr-url" type="text" v-model="iconUrls[ic.key]" placeholder="图片URL..."/>
+              <div class="icon-mgr-btns">
+                <button class="icon-mgr-btn apply" @click="applyIconUrl(ic.key)">✓ 应用</button>
+                <button class="icon-mgr-btn" @click="triggerUpload(ic.key)">↑ 上传</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 气泡 -->
+      <div v-if="appearTab==='bubbles'">
+        <div class="section-label">✦ 气泡文字</div>
+        <div class="form-group">
+          <label class="form-label">QQ 气泡1（白底）</label>
+          <input class="form-input" type="text" v-model="bubble_qq_1" placeholder="好友在线 ✦"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">QQ 气泡2（透明）</label>
+          <input class="form-input" type="text" v-model="bubble_qq_2" placeholder="消息 · 3条"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">世界书 气泡1（白底）</label>
+          <input class="form-input" type="text" v-model="bubble_wb_1" placeholder="每日一读 ✦"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">世界书 气泡2（透明）</label>
+          <input class="form-input" type="text" v-model="bubble_wb_2" placeholder="打开书本 ~"/>
+        </div>
+        <button class="btn-save" @click="saveAppearance">✦ 保存气泡文字</button>
+      </div>
+
+      <!-- CSS 美化 -->
+      <div v-if="appearTab==='css'">
+        <div class="section-label">✨ 聊天页面 CSS 美化</div>
+        <textarea class="css-textarea" v-model="customCss"
+          placeholder="/* 自定义聊天页CSS，点「应用」即时生效 */&#10;&#10;/* 示例：&#10;.chat-screen { background: #fff0f8; }&#10;.contact-item { border-radius: 24px; }&#10;*/"></textarea>
+        <div class="css-btns">
+          <button class="css-btn apply-css" @click="applyCustomCss">✦ 应用美化</button>
+          <button class="css-btn clear-css" @click="clearCustomCss">✕ 清除</button>
+        </div>
+        <p class="css-hint">💡 写入的 CSS 会注入到页面，可美化聊天背景、气泡、字体等元素。点「应用美化」立刻看效果。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div v-if="toastMsg" class="toast">{{ toastMsg }}</div>
+  <style id="custom-css-tag"></style>
+
+  <!-- File inputs -->
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_photo1" @change="onFileChange('photo1',$event)"/>
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_photo2" @change="onFileChange('photo2',$event)"/>
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_qqIcon" @change="onFileChange('qqIcon',$event)"/>
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_worldBookIcon" @change="onFileChange('worldBookIcon',$event)"/>
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_forumIcon" @change="onFileChange('forumIcon',$event)"/>
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_anniversaryIcon" @change="onFileChange('anniversaryIcon',$event)"/>
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_phoneFinderIcon" @change="onFileChange('phoneFinderIcon',$event)"/>
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_diaryIcon" @change="onFileChange('diaryIcon',$event)"/>
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_coupleIcon" @change="onFileChange('coupleIcon',$event)"/>
+  <input type="file" accept="image/*" class="upload-input" ref="fileInput_theaterIcon" @change="onFileChange('theaterIcon',$event)"/>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+// All icon keys
+const ALL_ICON_KEYS = ['qqIcon','worldBookIcon','forumIcon','anniversaryIcon','phoneFinderIcon','diaryIcon','coupleIcon','theaterIcon'];
+
+createApp({
+  data() {
+    return {
+      loading:true, fadingOut:false, loadingProgress:0,
+      now:new Date(), timerHandle:null,
+      currentPage:0, touchStartX:0, touchStartY:0,
+      showApiModal:false, showAppearanceModal:false, appearTab:'images',
+      showQQ:false, showAddContact:false,
+
+      apiKey:'', apiModel:'claude-sonnet-4-6', customModel:'',
+      apiBaseUrl:'https://api.anthropic.com', maxTokens:2048,
+      temperature:0.8,
+      systemPrompt:'你是一个可爱温柔的AI助手，名字叫小紫，请用可爱活泼的语气回复我。',
+
+      photo1Src:null, photo2Src:null,
+
+      // Icon data: reactive object
+      iconData:{
+        qqIcon:null, worldBookIcon:null, forumIcon:null, anniversaryIcon:null,
+        phoneFinderIcon:null, diaryIcon:null, coupleIcon:null, theaterIcon:null,
+      },
+      iconUrls:{
+        qqIcon:'', worldBookIcon:'', forumIcon:'', anniversaryIcon:'',
+        phoneFinderIcon:'', diaryIcon:'', coupleIcon:'', theaterIcon:'',
+      },
+
+      bubble_qq_1:'好友在线 ✦', bubble_qq_2:'消息 · 3条',
+      bubble_wb_1:'每日一读 ✦', bubble_wb_2:'打开书本 ~',
+      customCss:'',
+
+      contacts:[], worldBooks:[],
+      newContact:{name:'',persona:'',worldBook:'',avatar:'🌸'},
+      newWorldBookName:'',
+      avatarEmojis:['🌸','🌙','⭐','🦋','🌺','🍀','🐱','🐰','🦄','🌈','💜','🌷','🎀','🍇','✨','🐣'],
+
+      page1Icons:[
+        {key:'qqIcon',label:'QQ',emoji:'🐧'},
+        {key:'worldBookIcon',label:'世界书',emoji:'📖'},
+      ],
+      page2Icons:[
+        {key:'forumIcon',label:'论坛',emoji:'💬'},
+        {key:'anniversaryIcon',label:'纪念日',emoji:'❤️'},
+        {key:'phoneFinderIcon',label:'查手机',emoji:'🔍'},
+        {key:'diaryIcon',label:'日记',emoji:'📓'},
+        {key:'coupleIcon',label:'情侣空间',emoji:'💑'},
+        {key:'theaterIcon',label:'小剧场',emoji:'🎭'},
+      ],
+
+      toastMsg:null, toastTimer:null,
+      weekHeaders:['日','一','二','三','四','五','六'],
+    };
+  },
+
+  computed: {
+    // Expose icon sources as computed for template binding
+    qqIconSrc(){ return this.iconData.qqIcon; },
+    worldBookIconSrc(){ return this.iconData.worldBookIcon; },
+    forumIconSrc(){ return this.iconData.forumIcon; },
+    anniversaryIconSrc(){ return this.iconData.anniversaryIcon; },
+    phoneFinderIconSrc(){ return this.iconData.phoneFinderIcon; },
+    diaryIconSrc(){ return this.iconData.diaryIcon; },
+    coupleIconSrc(){ return this.iconData.coupleIcon; },
+    theaterIconSrc(){ return this.iconData.theaterIcon; },
+
+    timeString(){
+      return String(this.now.getHours()).padStart(2,'0')+':'+String(this.now.getMinutes()).padStart(2,'0');
+    },
+    timeH(){ return String(this.now.getHours()).padStart(2,'0'); },
+    timeM(){ return String(this.now.getMinutes()).padStart(2,'0'); },
+    dateString(){
+      const d=this.now, m=d.getMonth()+1, day=d.getDate();
+      const wd=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+      return `${m}月${day}日  ${wd[d.getDay()]}`;
+    },
+    calYear(){ return this.now.getFullYear(); },
+    calMonth(){ return this.now.getMonth()+1; },
+    calDay(){ return this.now.getDate(); },
+    calendarCells(){
+      const d=this.now, year=d.getFullYear(), month=d.getMonth(), today=d.getDate();
+      const firstWD=new Date(year,month,1).getDay();
+      const dim=new Date(year,month+1,0).getDate();
+      const cells=[];
+      for(let i=0;i<firstWD;i++) cells.push({isEmpty:true,isToday:false,day:null});
+      for(let d2=1;d2<=dim;d2++) cells.push({isEmpty:false,isToday:d2===today,day:d2});
+      return cells;
+    },
+  },
+
+  methods: {
+    startLoading(){
+      let val=0;
+      const steps=[{target:30,delay:80},{target:55,delay:120},{target:75,delay:150},{target:90,delay:200},{target:100,delay:100}];
+      const runStep=(idx)=>{
+        if(idx>=steps.length){ setTimeout(()=>{this.fadingOut=true;setTimeout(()=>{this.loading=false;},900);},400); return; }
+        const {target,delay}=steps[idx];
+        const prev=idx===0?0:steps[idx-1].target;
+        const inc=()=>{ if(val<target){val=Math.min(val+1,target);this.loadingProgress=val;setTimeout(inc,delay/(target-prev));}else runStep(idx+1); };
+        inc();
+      };
+      setTimeout(()=>runStep(0),300);
+    },
+    tickTime(){ this.now=new Date(); },
+    onTouchStart(e){ this.touchStartX=e.touches[0].clientX; this.touchStartY=e.touches[0].clientY; },
+    onTouchMove(){},
+    onTouchEnd(e){
+      const dx=e.changedTouches[0].clientX-this.touchStartX;
+      const dy=e.changedTouches[0].clientY-this.touchStartY;
+      if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>45){
+        if(dx<0&&this.currentPage<1) this.currentPage=1;
+        else if(dx>0&&this.currentPage>0) this.currentPage=0;
+      }
+    },
+    openQQ(){ this.showQQ=true; },
+    applyIconUrl(key){
+      const url=this.iconUrls[key];
+      if(!url?.trim()){ this.showToast('请先输入图片URL ✦'); return; }
+      this.iconData[key]=url.trim();
+      localStorage.setItem(`img_${key}`,url.trim());
+      this.showToast('图标已更新 ✦');
+    },
+    triggerUpload(field){
+      const el=this.$refs[`fileInput_${field}`];
+      if(el) el.click();
+    },
+    onFileChange(field,event){
+      const file=event.target.files[0];
+      if(!file) return;
+      const reader=new FileReader();
+      reader.onload=(e)=>{
+        const src=e.target.result;
+        if(field==='photo1') this.photo1Src=src;
+        else if(field==='photo2') this.photo2Src=src;
+        else this.iconData[field]=src;
+        localStorage.setItem(`img_${field}`,src);
+        this.showToast('图片已更新 ✦');
+      };
+      reader.readAsDataURL(file);
+      event.target.value='';
+    },
+    applyCustomCss(){
+      const tag=document.getElementById('custom-css-tag');
+      if(tag) tag.textContent=this.customCss;
+      localStorage.setItem('custom_css',this.customCss);
+      this.showToast('CSS 已应用 ✨');
+    },
+    clearCustomCss(){
+      this.customCss='';
+      const tag=document.getElementById('custom-css-tag');
+      if(tag) tag.textContent='';
+      localStorage.removeItem('custom_css');
+      this.showToast('CSS 已清除');
+    },
+    addWorldBook(){
+      const name=this.newWorldBookName.trim();
+      if(!name){ this.showToast('请输入世界书名称'); return; }
+      if(this.worldBooks.includes(name)){ this.showToast('已存在同名世界书'); return; }
+      this.worldBooks.push(name);
+      this.newWorldBookName='';
+      localStorage.setItem('world_books',JSON.stringify(this.worldBooks));
+      this.showToast('世界书已创建 📖');
+    },
+    saveContact(){
+      if(!this.newContact.name.trim()){ this.showToast('请填写联系人姓名 ✦'); return; }
+      this.contacts.push({...this.newContact});
+      localStorage.setItem('contacts',JSON.stringify(this.contacts));
+      this.newContact={name:'',persona:'',worldBook:'',avatar:'🌸'};
+      this.showAddContact=false;
+      this.showToast('联系人已添加 🌸');
+    },
+    saveApiSettings(){
+      try{
+        localStorage.setItem('api_key',this.apiKey);
+        localStorage.setItem('api_model',this.apiModel);
+        localStorage.setItem('api_custom_model',this.customModel);
+        localStorage.setItem('api_base_url',this.apiBaseUrl);
+        localStorage.setItem('api_max_tokens',this.maxTokens);
+        localStorage.setItem('api_temperature',this.temperature);
+        localStorage.setItem('api_system_prompt',this.systemPrompt);
+        this.showApiModal=false;
+        this.showToast('API 设置已保存 ✦');
+      }catch(e){ this.showToast('保存失败，请重试'); }
+    },
+    saveAppearance(){
+      try{
+        localStorage.setItem('bubble_qq_1',this.bubble_qq_1);
+        localStorage.setItem('bubble_qq_2',this.bubble_qq_2);
+        localStorage.setItem('bubble_wb_1',this.bubble_wb_1);
+        localStorage.setItem('bubble_wb_2',this.bubble_wb_2);
+        this.showAppearanceModal=false;
+        this.showToast('气泡已保存 ✦');
+      }catch(e){ this.showToast('保存失败，请重试'); }
+    },
+    loadSettings(){
+      this.apiKey=localStorage.getItem('api_key')||'';
+      this.apiModel=localStorage.getItem('api_model')||'claude-sonnet-4-6';
+      this.customModel=localStorage.getItem('api_custom_model')||'';
+      this.apiBaseUrl=localStorage.getItem('api_base_url')||'https://api.anthropic.com';
+      this.maxTokens=parseInt(localStorage.getItem('api_max_tokens'))||2048;
+      this.temperature=parseFloat(localStorage.getItem('api_temperature'))||0.8;
+      this.systemPrompt=localStorage.getItem('api_system_prompt')||'你是一个可爱温柔的AI助手，名字叫小紫，请用可爱活泼的语气回复我。';
+      this.bubble_qq_1=localStorage.getItem('bubble_qq_1')||'好友在线 ✦';
+      this.bubble_qq_2=localStorage.getItem('bubble_qq_2')||'消息 · 3条';
+      this.bubble_wb_1=localStorage.getItem('bubble_wb_1')||'每日一读 ✦';
+      this.bubble_wb_2=localStorage.getItem('bubble_wb_2')||'打开书本 ~';
+
+      // Photos
+      ['photo1','photo2'].forEach(k=>{
+        const s=localStorage.getItem(`img_${k}`); if(s) this[`${k}Src`]=s;
+      });
+      // Icons
+      ALL_ICON_KEYS.forEach(k=>{
+        const s=localStorage.getItem(`img_${k}`);
+        if(s){ this.iconData[k]=s; if(s.startsWith('http')) this.iconUrls[k]=s; }
+      });
+
+      try{
+        const c=localStorage.getItem('contacts'); if(c) this.contacts=JSON.parse(c);
+        const wb=localStorage.getItem('world_books'); if(wb) this.worldBooks=JSON.parse(wb);
+      }catch(e){}
+
+      const css=localStorage.getItem('custom_css');
+      if(css){ this.customCss=css; const t=document.getElementById('custom-css-tag'); if(t) t.textContent=css; }
+    },
+    showToast(msg){
+      if(this.toastTimer) clearTimeout(this.toastTimer);
+      this.toastMsg=msg;
+      this.toastTimer=setTimeout(()=>{this.toastMsg=null;},2000);
+    },
+  },
+  mounted(){
+    this.loadSettings();
+    this.startLoading();
+    this.timerHandle=setInterval(this.tickTime,1000);
+  },
+  beforeUnmount(){ clearInterval(this.timerHandle); },
+}).mount('#app');
+</script>
+</body>
+</html>
